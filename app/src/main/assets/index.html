@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#2c2c2c">
+<title>Моё расписание</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: #2c2c2c; color: #fff; min-height: 100vh;
+    padding: 16px; padding-bottom: 60px;
+  }
+  #welcome-screen {
+    position: fixed; inset: 0; background: #3a3a3a;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 100; transition: opacity 0.6s ease; text-align: center; padding: 20px; cursor: pointer;
+  }
+  #welcome-screen.hidden { opacity: 0; pointer-events: none; }
+  #welcome-greeting { font-size: 28px; font-weight: bold; margin-bottom: 16px; }
+  #welcome-date { font-size: 18px; color: #bbb; }
+  #welcome-tap { position: absolute; bottom: 40px; font-size: 13px; color: #777; }
+  #main-screen { opacity: 0; transition: opacity 0.5s ease; }
+  #main-screen.visible { opacity: 1; }
+  h1 { font-size: 22px; text-align: center; margin-bottom: 20px; }
+  .tabs { display: flex; gap: 6px; margin-bottom: 20px; flex-wrap: wrap; }
+  .tab {
+    flex: 1; min-width: 70px; padding: 10px 6px; background: #444; border: none; border-radius: 10px;
+    color: #aaa; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+  }
+  .tab.active { background: #667eea; color: #fff; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .now-card {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    border-radius: 16px; padding: 22px; margin-bottom: 16px;
+    text-align: center; box-shadow: 0 8px 24px rgba(102,126,234,0.3);
+  }
+  .now-status { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; opacity: 0.85; margin-bottom: 12px; }
+  .now-lesson-name { font-size: 24px; font-weight: bold; margin-bottom: 8px; line-height: 1.3; }
+  .now-lesson-time { font-size: 15px; opacity: 0.9; margin-bottom: 12px; }
+  .now-progress { height: 6px; background: rgba(255,255,255,0.25); border-radius: 3px; overflow: hidden; margin: 14px 0 8px; }
+  .now-progress-bar { height: 100%; background: #fff; border-radius: 3px; transition: width 1s linear; }
+  .now-countdown { font-size: 28px; font-weight: bold; margin: 8px 0; font-variant-numeric: tabular-nums; }
+  .now-countdown-label { font-size: 12px; opacity: 0.8; }
+  .now-next { margin-top: 16px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.2); font-size: 14px; }
+  .now-next b { font-weight: 600; }
+
+  .day-block { background: #3a3a3a; border-radius: 12px; margin-bottom: 12px; overflow: hidden; }
+  .day-header {
+    padding: 16px; display: flex; justify-content: space-between; align-items: center;
+    cursor: pointer; font-weight: 600; font-size: 17px;
+  }
+  .day-header:active { background: #444; }
+  .day-header.today { background: #4a4a8a; }
+  .day-header .arrow { transition: transform 0.3s; color: #888; }
+  .day-block.open .arrow { transform: rotate(180deg); }
+  .day-body { max-height: 0; overflow: hidden; transition: max-height 0.35s ease; }
+  .day-block.open .day-body { max-height: 1500px; }
+
+  .lesson-row { display: flex; align-items: center; padding: 12px 16px; border-top: 1px solid #444; }
+  .lesson-num { width: 28px; color: #888; font-weight: 600; flex-shrink: 0; }
+  .lesson-input {
+    flex: 1; background: transparent; border: none; border-bottom: 1px solid #666;
+    color: #fff; font-size: 15px; padding: 6px 4px; outline: none;
+  }
+  .lesson-input:focus { border-bottom-color: #667eea; }
+  .lesson-input::placeholder { color: #666; }
+
+  .time-card { background: #3a3a3a; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+  .time-card-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; color: #ccc; }
+  .start-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .start-row label { color: #aaa; font-size: 14px; }
+  .time-input {
+    background: #2c2c2c; border: 1px solid #555; border-radius: 8px;
+    color: #fff; padding: 8px 10px; font-size: 15px; outline: none; color-scheme: dark;
+  }
+  .time-input:focus { border-color: #667eea; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .chip {
+    padding: 8px 14px; border-radius: 20px; border: 1px solid #555;
+    background: #2c2c2c; color: #ccc; font-size: 14px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .chip.active { background: #667eea; border-color: #667eea; color: #fff; }
+  .custom-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .custom-row input[type=number] {
+    width: 90px; background: #2c2c2c; border: 1px solid #555; border-radius: 8px;
+    color: #fff; padding: 8px 10px; font-size: 15px; outline: none;
+  }
+  .custom-row span { color: #888; font-size: 13px; }
+
+  .schedule-preview {
+    margin-top: 12px; padding: 12px; background: #2f2f3a; border-radius: 10px;
+    font-size: 13px; color: #9aa; line-height: 1.6;
+  }
+  .schedule-preview b { color: #667eea; }
+
+  .indiv-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 0; border-bottom: 1px solid #444; gap: 8px;
+  }
+  .indiv-row:last-child { border-bottom: none; }
+  .indiv-label { font-size: 13px; color: #aaa; flex: 1; min-width: 0; }
+  .indiv-inputs { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+  .indiv-inputs input[type=number] {
+    width: 62px; background: #2c2c2c; border: 1px solid #555; border-radius: 8px;
+    color: #fff; padding: 6px 8px; font-size: 14px; outline: none;
+  }
+  .indiv-inputs span { font-size: 11px; color: #888; }
+
+  .section-title { font-size: 16px; font-weight: 600; margin: 20px 0 12px; color: #ccc; }
+  .hint { font-size: 13px; color: #777; text-align: center; margin-top: 20px; line-height: 1.5; }
+  .reset-btn {
+    display: block; margin: 30px auto 0; padding: 10px 20px;
+    background: #5a3a3a; border: none; border-radius: 8px; color: #e88;
+    font-size: 14px; cursor: pointer;
+  }
+  .toggle-indiv {
+    background: #444; border: none; border-radius: 8px; color: #ccc;
+    padding: 10px 14px; font-size: 13px; cursor: pointer; width: 100%;
+    margin-top: 8px; font-weight: 600;
+  }
+  .indiv-wrap { display: none; margin-top: 10px; }
+  .indiv-wrap.open { display: block; }
+
+  .bg-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .bg-cell {
+    border-radius: 12px; height: 80px; display: flex; align-items: flex-end; justify-content: center;
+    padding: 6px; font-size: 12px; font-weight: 600; color: #fff;
+    text-shadow: 0 1px 3px rgba(0,0,0,.6); cursor: pointer; border: 2px solid transparent;
+  }
+  .bg-cell.active { border-color: #fff; }
+  .bg-btn {
+    margin-top: 14px; width: 100%; padding: 12px; border: none; border-radius: 10px;
+    background: #667eea; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer;
+  }
+  .bg-note { margin-top: 10px; font-size: 13px; color: #8f8; text-align: center; }
+</style>
+</head>
+<body>
+
+<div id="welcome-screen">
+  <div id="welcome-greeting">Загрузка...</div>
+  <div id="welcome-date"></div>
+  <div id="welcome-tap">Нажмите, чтобы продолжить</div>
+</div>
+
+<div id="main-screen">
+  <h1>📚 Моё расписание</h1>
+  <div class="tabs">
+    <button class="tab active" data-tab="now">Сейчас</button>
+    <button class="tab" data-tab="lessons">Уроки</button>
+    <button class="tab" data-tab="times">Время</button>
+    <button class="tab" data-tab="bg">Фон</button>
+  </div>
+
+  <div id="panel-now" class="panel active">
+    <div id="now-widget"></div>
+  </div>
+
+  <div id="panel-lessons" class="panel">
+    <div id="days-container"></div>
+    <button class="reset-btn" id="reset-btn">Очистить всё расписание</button>
+  </div>
+
+  <div id="panel-times" class="panel">
+    <div id="times-container"></div>
+  </div>
+
+  <div id="panel-bg" class="panel">
+    <div id="bg-container"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var DAYS = ['Понедельник','Вторник','Среда','Четверг','Пятница','Суббота'];
+  var MAX_LESSONS = 8;
+
+  var data;
+  try {
+    if (window.Android && window.Android.loadData) {
+      var raw = window.Android.loadData();
+      data = JSON.parse(raw || '{}');
+    } else {
+      data = JSON.parse(localStorage.getItem('scheduleData') || '{}');
+    }
+  } catch (e) { data = {}; }
+  if (!data.lessons) data.lessons = {};
+  if (!data.lessonTimes) data.lessonTimes = {};
+  if (data.defaultLessonMin === undefined) data.defaultLessonMin = 45;
+  if (data.defaultBreakMin === undefined) data.defaultBreakMin = 10;
+  if (data.firstStart === undefined) data.firstStart = '08:00';
+  if (!data.customLessonMin) data.customLessonMin = {};
+  if (!data.customBreakMin) data.customBreakMin = {};
+  if (data.holidayDate === undefined) data.holidayDate = '';
+
+  function save() {
+    recomputeTimes();
+    var json = JSON.stringify(data);
+    try { localStorage.setItem('scheduleData', json); } catch (e) {}
+    if (window.Android && window.Android.saveData) window.Android.saveData(json);
+  }
+
+  function getGreeting(h) {
+    if (h >= 5 && h < 12) return '☀️ Доброе утро!';
+    if (h >= 12 && h < 18) return '🌤️ Добрый день!';
+    if (h >= 18 && h < 23) return '🌆 Добрый вечер!';
+    return '🌙 Доброй ночи!';
+  }
+  function todayIndex() {
+    var d = new Date().getDay();
+    return d === 0 ? -1 : d - 1;
+  }
+  function hideWelcome() {
+    var ws = document.getElementById('welcome-screen');
+    if (!ws.classList.contains('hidden')) {
+      ws.classList.add('hidden');
+      document.getElementById('main-screen').classList.add('visible');
+    }
+  }
+  function showWelcome() {
+    try {
+      var now = new Date();
+      document.getElementById('welcome-greeting').textContent = getGreeting(now.getHours());
+      document.getElementById('welcome-date').textContent = now.toLocaleDateString('ru-RU', {
+        weekday: 'long', day: 'numeric', month: 'long', year: 'numeric'
+      });
+    } catch (e) {}
+    setTimeout(hideWelcome, 2500);
+    document.getElementById('welcome-screen').addEventListener('click', hideWelcome);
+  }
+
+  function initTabs() {
+    var tabs = document.querySelectorAll('.tab');
+    for (var i = 0; i < tabs.length; i++) {
+      (function (tab) {
+        tab.addEventListener('click', function () {
+          var t = document.querySelectorAll('.tab'), p = document.querySelectorAll('.panel');
+          for (var j = 0; j < t.length; j++) t[j].classList.remove('active');
+          for (var k = 0; k < p.length; k++) p[k].classList.remove('active');
+          tab.classList.add('active');
+          document.getElementById('panel-' + tab.getAttribute('data-tab')).classList.add('active');
+        });
+      })(tabs[i]);
+    }
+  }
+
+  function parseTime(str) {
+    if (!str) return null;
+    var p = str.split(':');
+    var h = parseInt(p[0], 10), m = parseInt(p[1], 10);
+    if (isNaN(h) || isNaN(m)) return null;
+    return h * 60 + m;
+  }
+  function fmtHHMM(min) {
+    var h = Math.floor(min / 60) % 24, m = min % 60;
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+  }
+  function fmtDur(min) {
+    if (min < 0) min = 0;
+    var h = Math.floor(min / 60), m = min % 60;
+    return h > 0 ? h + 'ч ' + m + 'м' : m + 'м';
+  }
+
+  function recomputeTimes() {
+    var start = parseTime(data.firstStart);
+    if (start === null) start = 8 * 60;
+    var newTimes = {};
+    var cur = start;
+    for (var i = 1; i <= MAX_LESSONS; i++) {
+      var dur = parseInt(data.customLessonMin[i], 10);
+      if (isNaN(dur) || dur <= 0) dur = parseInt(data.defaultLessonMin, 10) || 45;
+      var br = parseInt(data.customBreakMin[i], 10);
+      if (isNaN(br) || br < 0) br = parseInt(data.defaultBreakMin, 10) || 10;
+      newTimes[i] = { start: fmtHHMM(cur), end: fmtHHMM(cur + dur) };
+      cur = cur + dur + br;
+    }
+    data.lessonTimes = newTimes;
+  }
+
+  function buildScheduleForDay(dayName) {
+    var lessons = data.lessons[dayName] || [];
+    var times = data.lessonTimes || {};
+    var list = [];
+    for (var i = 1; i <= MAX_LESSONS; i++) {
+      var name = (lessons[i - 1] || '').trim();
+      var t = times[i];
+      if (!name || !t || !t.start || !t.end) continue;
+      var s = parseTime(t.start), e = parseTime(t.end);
+      if (s === null || e === null) continue;
+      list.push({ num: i, name: name, start: s, end: e });
+    }
+    for (var j = 0; j < list.length; j++) {
+      if (j + 1 < list.length) {
+        var br = list[j + 1].start - list[j].end;
+        list[j].breakMin = br > 0 ? br : 0;
+      } else list[j].breakMin = 0;
+    }
+    return list;
+  }
+
+  function updateNowWidget() {
+    var el = document.getElementById('now-widget');
+    if (!el) return;
+    var now = new Date();
+    var nowMin = now.getHours() * 60 + now.getMinutes();
+    var today = todayIndex();
+
+    if (today < 0) {
+      el.innerHTML = '<div class="now-card"><div class="now-status">Выходной</div><div class="now-lesson-name">Воскресенье 🎉</div><div class="now-next">Отдыхай!</div></div>';
+      return;
+    }
+    var dayName = DAYS[today];
+    var schedule = buildScheduleForDay(dayName);
+    if (schedule.length === 0) {
+      el.innerHTML = '<div class="now-card"><div class="now-status">' + dayName + '</div><div class="now-lesson-name">Нет уроков</div><div class="now-next">Заполните расписание и время уроков</div></div>';
+      return;
+    }
+
+    var current = null;
+    for (var j = 0; j < schedule.length; j++) {
+      var s = schedule[j];
+      if (nowMin >= s.start && nowMin < s.end) { current = { type: 'lesson', lesson: s, next: schedule[j + 1] || null }; break; }
+      if (nowMin >= s.end && nowMin < s.end + s.breakMin) { current = { type: 'break', lesson: s, next: schedule[j + 1] || null }; break; }
+    }
+
+    if (!current) {
+      if (nowMin < schedule[0].start) {
+        var wait = schedule[0].start - nowMin;
+        el.innerHTML = '<div class="now-card"><div class="now-status">Скоро начало</div><div class="now-lesson-name">' + schedule[0].name + '</div><div class="now-countdown">' + fmtDur(wait) + '</div><div class="now-countdown-label">до начала 1 урока</div><div class="now-next">Начало в <b>' + fmtHHMM(schedule[0].start) + '</b></div></div>';
+      } else {
+        el.innerHTML = '<div class="now-card"><div class="now-status">Уроки закончились</div><div class="now-lesson-name">Отдыхай! 🎉</div><div class="now-next">Последний: <b>' + schedule[schedule.length - 1].name + '</b> (' + fmtHHMM(schedule[schedule.length - 1].end) + ')</div></div>';
+      }
+      return;
+    }
+
+    if (current.type === 'lesson') {
+      var L = current.lesson;
+      var total = L.end - L.start;
+      var elapsed = nowMin - L.start;
+      var left = L.end - nowMin;
+      var pct = Math.max(0, Math.min(100, (elapsed / total) * 100));
+      var nextHtml = current.next
+        ? 'Следующий: <b>' + current.next.name + '</b> в ' + fmtHHMM(current.next.start) + ' <span style="opacity:.7">(перемена ' + fmtDur(L.breakMin) + ')</span>'
+        : 'Это последний урок сегодня';
+      el.innerHTML = '<div class="now-card"><div class="now-status">Идёт урок ' + L.num + '</div><div class="now-lesson-name">' + L.name + '</div><div class="now-lesson-time">' + fmtHHMM(L.start) + ' — ' + fmtHHMM(L.end) + ' (' + fmtDur(total) + ')</div><div class="now-countdown">' + fmtDur(left) + '</div><div class="now-countdown-label">до конца урока</div><div class="now-progress"><div class="now-progress-bar" style="width:' + pct + '%"></div></div><div class="now-next">' + nextHtml + '</div></div>';
+    } else {
+      var B = current.lesson;
+      var bEnd = B.end + B.breakMin;
+      var bLeft = bEnd - nowMin;
+      var nextHtml2 = current.next
+        ? 'Следующий урок: <b>' + current.next.name + '</b> в ' + fmtHHMM(current.next.start)
+        : 'Перемена последняя';
+      el.innerHTML = '<div class="now-card"><div class="now-status">☕ Перемена ' + fmtDur(B.breakMin) + '</div><div class="now-lesson-name">После урока ' + B.num + '</div><div class="now-lesson-time">' + B.name + '</div><div class="now-countdown">' + fmtDur(bLeft) + '</div><div class="now-countdown-label">до конца перемены</div><div class="now-next">' + nextHtml2 + '</div></div>';
+    }
+  }
+
+  function buildDays() {
+    var container = document.getElementById('days-container');
+    container.innerHTML = '';
+    var today = todayIndex();
+    DAYS.forEach(function (day, idx) {
+      var block = document.createElement('div');
+      block.className = 'day-block';
+      var header = document.createElement('div');
+      header.className = 'day-header' + (idx === today ? ' today' : '');
+      header.innerHTML = '<span>' + day + (idx === today ? ' • сегодня' : '') + '</span><span class="arrow">▾</span>';
+      header.addEventListener('click', function () { block.classList.toggle('open'); });
+      var body = document.createElement('div');
+      body.className = 'day-body';
+      if (!data.lessons[day]) data.lessons[day] = [];
+      for (var i = 0; i < MAX_LESSONS; i++) {
+        (function (i) {
+          var row = document.createElement('div');
+          row.className = 'lesson-row';
+          var num = document.createElement('span');
+          num.className = 'lesson-num';
+          num.textContent = (i + 1) + '.';
+          var input = document.createElement('input');
+          input.className = 'lesson-input';
+          input.type = 'text';
+          input.placeholder = 'Нажмите, чтобы ввести урок';
+          input.value = data.lessons[day][i] || '';
+          input.addEventListener('input', function () {
+            data.lessons[day][i] = input.value;
+            save(); updateNowWidget();
+          });
+          row.appendChild(num); row.appendChild(input); body.appendChild(row);
+        })(i);
+      }
+      block.appendChild(header); block.appendChild(body);
+      if (idx === today) block.classList.add('open');
+      container.appendChild(block);
+    });
+  }
+
+  function buildTimesUI() {
+    var c = document.getElementById('times-container');
+    c.innerHTML = '';
+
+    var cardStart = document.createElement('div');
+    cardStart.className = 'time-card';
+    cardStart.innerHTML = '<div class="time-card-title">🕒 Начало первого урока</div>';
+    var startRow = document.createElement('div');
+    startRow.className = 'start-row';
+    var startLbl = document.createElement('label');
+    startLbl.textContent = 'Время старта:';
+    var startInp = document.createElement('input');
+    startInp.type = 'time';
+    startInp.className = 'time-input';
+    startInp.value = data.firstStart;
+    startInp.addEventListener('change', function () {
+      data.firstStart = startInp.value || '08:00';
+      save(); updateNowWidget(); updatePreview();
+    });
+    startRow.appendChild(startLbl); startRow.appendChild(startInp);
+    cardStart.appendChild(startRow);
+    c.appendChild(cardStart);
+
+    var cardL = document.createElement('div');
+    cardL.className = 'time-card';
+    cardL.innerHTML = '<div class="time-card-title">⏱ Сколько длится урок</div>';
+    var chipsL = document.createElement('div');
+    chipsL.className = 'chips';
+    [30, 35, 40, 45, 50].forEach(function (m) {
+      var ch = document.createElement('button');
+      ch.className = 'chip' + (data.defaultLessonMin === m ? ' active' : '');
+      ch.textContent = m + ' мин';
+      ch.addEventListener('click', function () {
+        data.defaultLessonMin = m;
+        save(); updateNowWidget(); updatePreview(); buildTimesUI();
+      });
+      chipsL.appendChild(ch);
+    });
+    cardL.appendChild(chipsL);
+    var customL = document.createElement('div');
+    customL.className = 'custom-row';
+    customL.innerHTML = '<span>Своя:</span>';
+    var inpL = document.createElement('input');
+    inpL.type = 'number'; inpL.min = '1'; inpL.max = '120';
+    inpL.value = data.defaultLessonMin;
+    inpL.addEventListener('change', function () {
+      var v = parseInt(inpL.value, 10);
+      if (v > 0) { data.defaultLessonMin = v; save(); updateNowWidget(); updatePreview(); }
+    });
+    customL.appendChild(inpL);
+    var spL = document.createElement('span'); spL.textContent = 'мин';
+    customL.appendChild(spL);
+    cardL.appendChild(customL);
+    c.appendChild(cardL);
+
+    var cardB = document.createElement('div');
+    cardB.className = 'time-card';
+    cardB.innerHTML = '<div class="time-card-title">☕ Сколько длится перемена</div>';
+    var chipsB = document.createElement('div');
+    chipsB.className = 'chips';
+    [5, 10, 15, 20].forEach(function (m) {
+      var ch = document.createElement('button');
+      ch.className = 'chip' + (data.defaultBreakMin === m ? ' active' : '');
+      ch.textContent = m + ' мин';
+      ch.addEventListener('click', function () {
+        data.defaultBreakMin = m;
+        save(); updateNowWidget(); updatePreview(); buildTimesUI();
+      });
+      chipsB.appendChild(ch);
+    });
+    cardB.appendChild(chipsB);
+    var customB = document.createElement('div');
+    customB.className = 'custom-row';
+    customB.innerHTML = '<span>Своя:</span>';
+    var inpB = document.createElement('input');
+    inpB.type = 'number'; inpB.min = '0'; inpB.max = '60';
+    inpB.value = data.defaultBreakMin;
+    inpB.addEventListener('change', function () {
+      var v = parseInt(inpB.value, 10);
+      if (!isNaN(v) && v >= 0) { data.defaultBreakMin = v; save(); updateNowWidget(); updatePreview(); }
+    });
+    customB.appendChild(inpB);
+    var spB = document.createElement('span'); spB.textContent = 'мин';
+    customB.appendChild(spB);
+    cardB.appendChild(customB);
+    c.appendChild(cardB);
+
+    var cardI = document.createElement('div');
+    cardI.className = 'time-card';
+    cardI.innerHTML = '<div class="time-card-title">⚙ Индивидуально (необязательно)</div>';
+    var toggleBtn = document.createElement('button');
+    toggleBtn.className = 'toggle-indiv';
+    toggleBtn.textContent = 'Показать настройки для каждого урока';
+    var indivWrap = document.createElement('div');
+    indivWrap.className = 'indiv-wrap';
+    for (var i = 1; i <= MAX_LESSONS; i++) {
+      (function (i) {
+        var row = document.createElement('div');
+        row.className = 'indiv-row';
+        var lbl = document.createElement('div');
+        lbl.className = 'indiv-label';
+        lbl.textContent = 'Урок ' + i;
+        var inputs = document.createElement('div');
+        inputs.className = 'indiv-inputs';
+        var inpDur = document.createElement('input');
+        inpDur.type = 'number'; inpDur.min = '1'; inpDur.max = '120';
+        inpDur.placeholder = String(data.defaultLessonMin);
+        inpDur.value = data.customLessonMin[i] || '';
+        inpDur.addEventListener('change', function () {
+          var v = parseInt(inpDur.value, 10);
+          if (v > 0) data.customLessonMin[i] = v; else delete data.customLessonMin[i];
+          save(); updateNowWidget(); updatePreview();
+        });
+        var sp1 = document.createElement('span'); sp1.textContent = 'мин';
+        var inpBr = document.createElement('input');
+        inpBr.type = 'number'; inpBr.min = '0'; inpBr.max = '60';
+        inpBr.placeholder = 'пер. ' + data.defaultBreakMin;
+        inpBr.value = data.customBreakMin[i] || '';
+        inpBr.addEventListener('change', function () {
+          var v = parseInt(inpBr.value, 10);
+          if (!isNaN(v) && v >= 0) data.customBreakMin[i] = v; else delete data.customBreakMin[i];
+          save(); updateNowWidget(); updatePreview();
+        });
+        var sp2 = document.createElement('span'); sp2.textContent = 'пер.';
+        inputs.appendChild(inpDur); inputs.appendChild(sp1);
+        inputs.appendChild(inpBr); inputs.appendChild(sp2);
+        row.appendChild(lbl); row.appendChild(inputs);
+        indivWrap.appendChild(row);
+      })(i);
+    }
+    toggleBtn.addEventListener('click', function () {
+      indivWrap.classList.toggle('open');
+      toggleBtn.textContent = indivWrap.classList.contains('open') ? 'Скрыть индивидуальные настройки' : 'Показать настройки для каждого урока';
+    });
+    cardI.appendChild(toggleBtn); cardI.appendChild(indivWrap);
+    c.appendChild(cardI);
+
+    var cardH = document.createElement('div');
+    cardH.className = 'time-card';
+    cardH.innerHTML = '<div class="time-card-title">🎉 Дата каникул</div>';
+    var hRow = document.createElement('div');
+    hRow.className = 'start-row';
+    var hLbl = document.createElement('label');
+    hLbl.textContent = 'Начало каникул:';
+    var hInp = document.createElement('input');
+    hInp.type = 'date';
+    hInp.className = 'time-input';
+    hInp.value = data.holidayDate || '';
+    hInp.addEventListener('change', function () {
+      data.holidayDate = hInp.value;
+      save(); updateNowWidget();
+    });
+    hRow.appendChild(hLbl); hRow.appendChild(hInp);
+    cardH.appendChild(hRow);
+    c.appendChild(cardH);
+
+    var prevCard = document.createElement('div');
+    prevCard.className = 'time-card';
+    prevCard.innerHTML = '<div class="time-card-title">📋 Итоговое расписание дня</div>';
+    var prev = document.createElement('div');
+    prev.className = 'schedule-preview';
+    prev.id = 'schedule-preview';
+    prevCard.appendChild(prev);
+    c.appendChild(prevCard);
+
+    updatePreview();
+  }
+
+  function updatePreview() {
+    var el = document.getElementById('schedule-preview');
+    if (!el) return;
+    var times = data.lessonTimes || {};
+    var html = '';
+    for (var i = 1; i <= MAX_LESSONS; i++) {
+      var t = times[i];
+      if (!t) continue;
+      var dur = parseTime(t.end) - parseTime(t.start);
+      html += 'Урок ' + i + ': <b>' + t.start + ' — ' + t.end + '</b> (' + fmtDur(dur) + ')';
+      if (i < MAX_LESSONS) {
+        var nxt = times[i + 1];
+        if (nxt) {
+          var br = parseTime(nxt.start) - parseTime(t.end);
+          if (br > 0) html += ' · перемена <b>' + fmtDur(br) + '</b>';
+        }
+      }
+      html += '<br>';
+    }
+    el.innerHTML = html || '—';
+  }
+
+  function buildBgUI() {
+    var c = document.getElementById('bg-container');
+    if (!c) return;
+    c.innerHTML = '';
+    var title = document.createElement('div');
+    title.className = 'section-title';
+    title.textContent = '🎨 Фон виджета';
+    c.appendChild(title);
+
+    var presets = [
+      { name: 'Фиолетовый', css: 'linear-gradient(135deg,#667eea,#764ba2)' },
+      { name: 'Закат', css: 'linear-gradient(135deg,#f093fb,#f5576c)' },
+      { name: 'Океан', css: 'linear-gradient(135deg,#4facfe,#00f2fe)' },
+      { name: 'Изумруд', css: 'linear-gradient(135deg,#11998e,#38ef7d)' },
+      { name: 'Ночь', css: 'linear-gradient(135deg,#232526,#414345)' },
+      { name: 'Янтарь', css: 'linear-gradient(135deg,#f7971e,#ffd200)' }
+    ];
+    var grid = document.createElement('div');
+    grid
