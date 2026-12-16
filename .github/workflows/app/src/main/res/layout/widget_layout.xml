@@ -7,8 +7,7 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_height="wrap_content"
         android:orientation="horizontal">
 
         <LinearLayout
@@ -16,8 +15,7 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:orientation="vertical"
-            android:padding="4dp"
-            android:gravity="center_vertical">
+            android:padding="4dp">
 
             <TextView
                 android:id="@+id/wLeftTop"
@@ -26,60 +24,40 @@
                 android:textColor="#DDE0FF"
                 android:textSize="8sp"
                 android:textStyle="bold"
-                android:letterSpacing="0.06"
-                android:maxLines="1"
-                android:ellipsize="end"
                 android:gravity="center"
                 android:text="ЗАГРУЗКА" />
 
-            <LinearLayout
+            <TextView
+                android:id="@+id/wLeftLesson"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:orientation="vertical"
-                android:gravity="center">
+                android:layout_height="wrap_content"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:maxLines="2"
+                android:ellipsize="end"
+                android:text="—" />
 
-                <TextView
-                    android:id="@+id/wLeftLesson"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textColor="#FFFFFF"
-                    android:textSize="18sp"
-                    android:textStyle="bold"
-                    android:fontFamily="sans-serif-black"
-                    android:gravity="center"
-                    android:maxLines="2"
-                    android:ellipsize="end"
-                    android:text="—" />
+            <TextView
+                android:id="@+id/wLeftDow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                android:textStyle="bold"
+                android:gravity="center"
+                android:text="Понедельник" />
 
-                <TextView
-                    android:id="@+id/wLeftDow"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:textColor="#FFFFFF"
-                    android:textSize="10sp"
-                    android:textStyle="bold"
-                    android:gravity="center"
-                    android:maxLines="1"
-                    android:text="Понедельник" />
-
-                <TextView
-                    android:id="@+id/wLeftDate"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textColor="#DDE0FF"
-                    android:textSize="8sp"
-                    android:gravity="center"
-                    android:maxLines="1"
-                    android:text="01.01.2026" />
-            </LinearLayout>
+            <TextView
+                android:id="@+id/wLeftDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:textColor="#DDE0FF"
+                android:textSize="8sp"
+                android:gravity="center"
+                android:text="01.01.2026" />
         </LinearLayout>
-
-        <View
-            android:layout_width="1dp"
-            android:layout_height="match_parent"
-            android:background="#30FFFFFF" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -94,9 +72,7 @@
                 android:textColor="#DDE0FF"
                 android:textSize="8sp"
                 android:textStyle="bold"
-                android:letterSpacing="0.06"
-                android:text="СЕГОДНЯ"
-                android:layout_marginBottom="1dp" />
+                android:text="СЕГОДНЯ" />
 
             <TextView android:id="@+id/wLes1" style="@style/WidgetLessonRow" />
             <TextView android:id="@+id/wLes2" style="@style/WidgetLessonRow" />
@@ -119,6 +95,5 @@
         android:textColor="#FFFFFF"
         android:textSize="16sp"
         android:textStyle="bold"
-        android:letterSpacing="0.05"
         android:text="00:00" />
 </LinearLayout>
