@@ -608,4 +608,74 @@
       { name: 'Янтарь', css: 'linear-gradient(135deg,#f7971e,#ffd200)' }
     ];
     var grid = document.createElement('div');
-    grid
+    grid.className = 'bg-grid';
+    presets.forEach(function (p, i) {
+      var cell = document.createElement('div');
+      cell.className = 'bg-cell';
+      cell.style.background = p.css;
+      cell.textContent = p.name;
+      cell.addEventListener('click', function () {
+        if (window.Android && window.Android.setBgPreset) window.Android.setBgPreset(i);
+        highlight(i);
+      });
+      grid.appendChild(cell);
+    });
+    c.appendChild(grid);
+
+    function highlight(idx) {
+      for (var i = 0; i < grid.children.length; i++) {
+        grid.children[i].classList.toggle('active', i === idx);
+      }
+    }
+    var cur = -1;
+    if (window.Android && window.Android.getBgPreset) cur = window.Android.getBgPreset();
+    highlight(cur);
+
+    var btnCustom = document.createElement('button');
+    btnCustom.className = 'bg-btn';
+    btnCustom.textContent = '🖼 Выбрать свою картинку';
+    btnCustom.addEventListener('click', function () {
+      if (window.Android && window.Android.pickCustomBg) window.Android.pickCustomBg();
+    });
+    c.appendChild(btnCustom);
+
+    if (window.Android && window.Android.isCustomBg && window.Android.isCustomBg()) {
+      var note = document.createElement('div');
+      note.className = 'bg-note';
+      note.textContent = '✓ Сейчас используется своя картинка';
+      c.appendChild(note);
+    }
+  }
+
+  function initReset() {
+    document.getElementById('reset-btn').addEventListener('click', function () {
+      if (confirm('Точно удалить всё расписание и время?')) {
+        data = {
+          lessons: {}, lessonTimes: {},
+          defaultLessonMin: 45, defaultBreakMin: 10, firstStart: '08:00',
+          customLessonMin: {}, customBreakMin: {}, holidayDate: ''
+        };
+        save();
+        location.reload();
+      }
+    });
+  }
+
+  function init() {
+    try { showWelcome(); } catch (e) { hideWelcome(); }
+    try { initTabs(); } catch (e) {}
+    try { recomputeTimes(); } catch (e) {}
+    try { buildDays(); } catch (e) {}
+    try { buildTimesUI(); } catch (e) {}
+    try { buildBgUI(); } catch (e) {}
+    try { initReset(); } catch (e) {}
+    try { updateNowWidget(); } catch (e) {}
+    setInterval(function () { try { updateNowWidget(); } catch (e) {} }, 1000);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+</script>
+</body>
+</html>
