@@ -8,8 +8,7 @@
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
+        android:layout_height="wrap_content"
         android:orientation="horizontal">
 
         <LinearLayout
@@ -28,27 +27,18 @@
                 android:textStyle="bold"
                 android:gravity="center"
                 android:maxLines="1"
-                android:shadowColor="#80000000"
-                android:shadowDx="1"
-                android:shadowDy="1"
-                android:shadowRadius="2"
                 android:text="ПН 01.01" />
 
             <TextView
                 android:id="@+id/wLeftStatus"
                 android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
+                android:layout_height="wrap_content"
                 android:textColor="#FFFFFF"
                 android:textSize="14sp"
                 android:textStyle="bold"
                 android:gravity="center"
                 android:maxLines="3"
                 android:ellipsize="end"
-                android:shadowColor="#80000000"
-                android:shadowDx="1"
-                android:shadowDy="1"
-                android:shadowRadius="2"
                 android:text="—" />
 
             <TextView
@@ -60,34 +50,20 @@
                 android:gravity="center"
                 android:maxLines="2"
                 android:ellipsize="end"
-                android:shadowColor="#80000000"
-                android:shadowDx="1"
-                android:shadowDy="1"
-                android:shadowRadius="2"
                 android:text="" />
 
             <TextView
                 android:id="@+id/wLeftHoliday"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
                 android:textColor="#FFE082"
                 android:textSize="8sp"
                 android:textStyle="bold"
                 android:gravity="center"
                 android:maxLines="1"
                 android:ellipsize="end"
-                android:shadowColor="#80000000"
-                android:shadowDx="1"
-                android:shadowDy="1"
-                android:shadowRadius="2"
                 android:text="" />
         </LinearLayout>
-
-        <View
-            android:layout_width="1dp"
-            android:layout_height="match_parent"
-            android:background="#30FFFFFF" />
 
         <LinearLayout
             android:layout_width="0dp"
@@ -104,10 +80,6 @@
                 android:textSize="8sp"
                 android:textStyle="bold"
                 android:gravity="center"
-                android:shadowColor="#80000000"
-                android:shadowDx="1"
-                android:shadowDy="1"
-                android:shadowRadius="2"
                 android:text="СЕГОДНЯ" />
 
             <TextView android:id="@+id/wLes1" style="@style/WidgetLessonRow" />
