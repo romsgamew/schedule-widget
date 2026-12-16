@@ -4,13 +4,11 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
-import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
 import android.widget.RemoteViews
 import org.json.JSONObject
-import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Locale
@@ -22,7 +20,12 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
         WidgetUpdateReceiver.scheduleNext(context)
     }
 
-    override fun onAppWidgetOptionsChanged(context: Context, mgr: AppWidgetManager, widgetId: Int, newOptions: Bundle) {
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        mgr: AppWidgetManager,
+        widgetId: Int,
+        newOptions: Bundle
+    ) {
         updateWidget(context, mgr, widgetId)
     }
 
@@ -50,22 +53,11 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.widget_layout)
             val data = try { JSONObject(ScheduleStorage.loadRaw(context)) } catch (e: Exception) { JSONObject() }
 
+            // ---- Фон (пресеты через background у корня) ----
             val bgType = ScheduleStorage.getBgType(context)
             val bgVal = ScheduleStorage.getBgValue(context)
-            if (bgType == "custom") {
-                try {
-                    val file = File(bgVal)
-                    if (file.exists()) {
-                        val bmp = BitmapFactory.decodeFile(file.absolutePath)
-                        if (bmp != null) views.setImageViewBitmap(R.id.wBgImage, bmp)
-                        else views.setImageViewResource(R.id.wBgImage, R.drawable.bg_preset_0)
-                    } else views.setImageViewResource(R.id.wBgImage, R.drawable.bg_preset_0)
-                } catch (_: Exception) {
-                    views.setImageViewResource(R.id.wBgImage, R.drawable.bg_preset_0)
-                }
-            } else {
-                val idx = bgVal.toIntOrNull() ?: 0
-                val resId = when (idx) {
+            val resId = if (bgType == "preset") {
+                when (bgVal.toIntOrNull() ?: 0) {
                     1 -> R.drawable.bg_preset_1
                     2 -> R.drawable.bg_preset_2
                     3 -> R.drawable.bg_preset_3
@@ -73,9 +65,12 @@ class ScheduleWidgetProvider : AppWidgetProvider() {
                     5 -> R.drawable.bg_preset_5
                     else -> R.drawable.bg_preset_0
                 }
-                views.setImageViewResource(R.id.wBgImage, resId)
+            } else {
+                R.drawable.bg_preset_0
             }
+            views.setInt(R.id.widget_root, "setBackgroundResource", resId)
 
+            // ---- Размеры ----
             val options = mgr.getAppWidgetOptions(widgetId)
             val minW = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 110)
             val minH = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 110)
