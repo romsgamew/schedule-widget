@@ -4,134 +4,151 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@drawable/bg_preset_0">
+    android:background="@drawable/bg_preset_0"
+    android:padding="6dp">
 
-    <LinearLayout
+    <TextView
+        android:id="@+id/wLeftDateTop"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:orientation="horizontal">
+        android:layout_height="wrap_content"
+        android:textColor="#FFFFFF"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:maxLines="1"
+        android:text="ПН 17.12" />
 
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:padding="4dp"
-            android:gravity="center_vertical">
+    <TextView
+        android:id="@+id/wLeftStatus"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textColor="#FFFFFF"
+        android:textSize="17sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:text="—" />
 
-            <TextView
-                android:id="@+id/wLeftDateTop"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="#FFFFFF"
-                android:textSize="9sp"
-                android:textStyle="bold"
-                android:gravity="center"
-                android:maxLines="1"
-                android:shadowColor="#AA000000"
-                android:shadowDx="1"
-                android:shadowDy="1"
-                android:shadowRadius="2"
-                android:text="ПН 17.12" />
+    <TextView
+        android:id="@+id/wLeftInfo"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="#E6FFFFFF"
+        android:textSize="11sp"
+        android:gravity="center"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:text="" />
 
-            <TextView
-                android:id="@+id/wLeftStatus"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:layout_marginBottom="4dp"
-                android:textColor="#FFFFFF"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                android:gravity="center"
-                android:maxLines="2"
-                android:ellipsize="end"
-                android:shadowColor="#AA000000"
-                android:shadowDx="1"
-                android:shadowDy="1"
-                android:shadowRadius="2"
-                android:text="—" />
+    <TextView
+        android:id="@+id/wLeftHoliday"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:textColor="#FFE082"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:text="" />
 
-            <TextView
-                android:id="@+id/wLeftInfo"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="#E6FFFFFF"
-                android:textSize="9sp"
-                android:gravity="center"
-                android:maxLines="2"
-                android:ellipsize="end"
-                android:shadowColor="#AA000000"
-                android:shadowDx="1"
-                android:shadowDy="1"
-                android:shadowRadius="2"
-                android:text="" />
+    <TextView
+        android:id="@+id/wRightTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="4dp"
+        android:textColor="#DDE0FF"
+        android:textSize="9sp"
+        android:textStyle="bold"
+        android:gravity="center"
+        android:maxLines="1"
+        android:text="УРОКИ" />
 
-            <TextView
-                android:id="@+id/wLeftHoliday"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="2dp"
-                android:textColor="#FFE082"
-                android:textSize="8sp"
-                android:textStyle="bold"
-                android:gravity="center"
-                android:maxLines="1"
-                android:ellipsize="end"
-                android:shadowColor="#AA000000"
-                android:shadowDx="1"
-                android:shadowDy="1"
-                android:shadowRadius="2"
-                android:text="" />
-        </LinearLayout>
-
-        <View
-            android:layout_width="1dp"
-            android:layout_height="match_parent"
-            android:background="#30FFFFFF" />
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:padding="4dp">
-
-            <TextView
-                android:id="@+id/wRightTitle"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:textColor="#DDE0FF"
-                android:textSize="9sp"
-                android:textStyle="bold"
-                android:gravity="center"
-                android:shadowColor="#AA000000"
-                android:shadowDx="1"
-                android:shadowDy="1"
-                android:shadowRadius="2"
-                android:text="УРОКИ" />
-
-            <TextView android:id="@+id/wLes1" style="@style/WidgetLessonRow" />
-            <TextView android:id="@+id/wLes2" style="@style/WidgetLessonRow" />
-            <TextView android:id="@+id/wLes3" style="@style/WidgetLessonRow" />
-            <TextView android:id="@+id/wLes4" style="@style/WidgetLessonRow" />
-            <TextView android:id="@+id/wLes5" style="@style/WidgetLessonRow" />
-            <TextView android:id="@+id/wLes6" style="@style/WidgetLessonRow" />
-            <TextView android:id="@+id/wLes7" style="@style/WidgetLessonRow" />
-            <TextView android:id="@+id/wLes8" style="@style/WidgetLessonRow" />
-        </LinearLayout>
-    </LinearLayout>
+    <TextView
+        android:id="@+id/wLes1"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#FFFFFF"
+        android:textSize="11sp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:text="" />
+    <TextView
+        android:id="@+id/wLes2"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#FFFFFF"
+        android:textSize="11sp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:text="" />
+    <TextView
+        android:id="@+id/wLes3"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#FFFFFF"
+        android:textSize="11sp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:text="" />
+    <TextView
+        android:id="@+id/wLes4"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#FFFFFF"
+        android:textSize="11sp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:text="" />
+    <TextView
+        android:id="@+id/wLes5"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#FFFFFF"
+        android:textSize="11sp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:text="" />
+    <TextView
+        android:id="@+id/wLes6"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#FFFFFF"
+        android:textSize="11sp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:text="" />
+    <TextView
+        android:id="@+id/wLes7"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#FFFFFF"
+        android:textSize="11sp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:text="" />
+    <TextView
+        android:id="@+id/wLes8"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:textColor="#FFFFFF"
+        android:textSize="11sp"
+        android:maxLines="1"
+        android:ellipsize="end"
+        android:text="" />
 
     <TextView
         android:id="@+id/wClock"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#47000000"
         android:padding="3dp"
         android:gravity="center"
         android:textColor="#FFFFFF"
-        android:textSize="14sp"
+        android:textSize="15sp"
         android:textStyle="bold"
         android:text="00:00" />
 </LinearLayout>
